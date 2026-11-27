@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101317">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>SLOSH 86 | Night Run Edition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101317'/%3E%3Cpath d='M17 17h30l-4 31H21Z' fill='none' stroke='%23f4f1e9' stroke-width='3'/%3E%3Cpath d='M20 32l25-4-2 18H22Z' fill='%23e54249'/%3E%3C/svg%3E">
+  <style>
+/* 01 — 視覺：手機優先，低對比背景與珍珠白文字 */
+
+:root {
+  color-scheme: dark;
+  --bg: #101214;
+  --ink: #f3f0e9;
+  --muted: #a5a9ae;
+  --line: #ffffff19;
+  --red: #ed5155;
+  --panel: #191c20;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+
+main {
+  max-width: 540px;
+  margin: auto;
+  padding: max(20px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: .16em;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  height: 5px;
+  background: var(--red);
+  transform: skew(-22deg);
+  margin-right: 7px;
+}
+
+h1 {
+  margin: 5px 0 0;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -.055em;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+h1 em {
+  color: var(--red);
+  font-style: italic;
+}
+
+h2 {
+  margin: 7px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: .05em;
+}
+
+.edition {
+  color: var(--muted);
+  text-align: right;
+  font-size: 10px;
+  letter-spacing: .10em;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.edition b {
+  display: block;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.layout {
+  display: grid;
+  gap: 18px;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-width: 0;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 50% 35%,#2b3540,#131920 70%);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  opacity: .29;
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg,#10121422,transparent 45%,#101214bb);
+  pointer-events: none;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: clamp(250px,42vh,420px);
+  height: clamp(250px,42svh,420px);
+  touch-action: none;
+}
+
+.stage-head,.stage-foot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  left: 16px;
+  right: 16px;
+  pointer-events: none;
+}
+
+.stage-head {
+  top: 14px;
+}
+
+.stage-foot {
+  bottom: 14px;
+}
+
+.stage-head b,.stage-foot strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.micro {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+
+.mode {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mode.live {
+  color: #b8e5c7;
+}
+
+.sidebar {
+  display: grid;
+  gap: 19px;
+  min-width: 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+  padding: 0 0 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.metrics > div {
+  min-width: 0;
+}
+
+.metrics > div+div {
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+}
+
+.metrics span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.metrics strong {
+  display: block;
+  font-size: clamp(16px,5vw,23px);
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.metrics small {
+  font-size: 10px;
+  font-weight: 400;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: #202428;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-height: 45px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+button:focus-visible,input:focus-visible,summary:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+.primary {
+  background: var(--ink);
+  color: #17191c;
+  border-color: transparent;
+  width: 100%;
+  font-size: 15px;
+  min-height: 52px;
+}
+
+.action {
+  display: grid;
+  gap: 9px;
+}
+
+.status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 18px;
+}
+
+.quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.auto[aria-pressed=true] {
+  color: #ffb8b8;
+  border-color: var(--red);
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.nav button {
+  background: transparent;
+  border-color: var(--line);
+  font-weight: 500;
+}
+
+details {
+  min-width: 0;
+}
+
+summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: '＋';
+  color: var(--muted);
+}
+
+details[open] summary::after {
+  content: '−';
+}
+
+.advanced {
+  border-top: 1px solid var(--line);
+}
+
+.advanced-body {
+  padding: 6px 0 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.telemetry {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.gchart {
+  width: 112px;
+  max-width: 40%;
+  display: block;
+}
+
+.demo {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 7px;
+}
+
+footer {
+  margin-top: 13px;
+}
+
+footer p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* 02 — 設定抽屜：原生 dialog 提供焦點限制與 Escape 關閉 */
+
+dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%,540px);
+  max-width: none;
+  max-height: 88vh;
+  max-height: 88dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 1px solid #ffffff22;
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  color: var(--ink);
+  background: #191c20;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: #000a;
+  backdrop-filter: blur(3px);
+}
+
+body.sheet-open {
+  overflow: hidden;
+}
+
+.sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #191c20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 22px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet-head h3 {
+  font-size: 20px;
+  margin: 0;
+  letter-spacing: -.025em;
+}
+
+.sheet-head button {
+  min-width: 45px;
+}
+
+.sheet-content {
+  padding: 16px 22px max(24px,env(safe-area-inset-bottom));
+}
+
+.sheet-content h4 {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 7px;
+}
+
+.drink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 2px;
+  font-size: 11px;
+  min-height: 66px;
+  font-weight: 500;
+}
+
+.drink[aria-pressed=true] {
+  border-color: var(--ink);
+  background: #35383c;
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid #ffffff55;
+}
+
+.control-body {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.value {
+  color: #f3a6a8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--red);
+  margin: 9px 0 3px;
+  min-height: 32px;
+}
+
+small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.switch input {
+  width: 23px;
+  height: 23px;
+  accent-color: var(--red);
+}
+
+.buttons button {
+  width: 100%;
+}
+
+.exit {
+  display: none;
+}
+
+.immersed header,.immersed .sidebar,.immersed footer {
+  display: none;
+}
+
+.immersed main {
+  max-width: none;
+  padding: 10px;
+}
+
+.immersed .layout {
+  display: block;
+}
+
+.immersed canvas {
+  height: calc(100dvh - 85px);
+}
+
+.immersed .exit {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+@media (min-width:820px) {
+  main {
+    max-width: 1060px;
+    padding: 36px 36px 22px;
+  }
+  header {
+    padding-bottom: 28px;
+  }
+  h1 {
+    font-size: 49px;
+  }
+  .layout {
+    grid-template-columns: minmax(0,1.4fr) minmax(0,1fr);
+    gap: 35px;
+    align-items: start;
+  }
+  canvas {
+    height: clamp(420px,58vh,570px);
+  }
+  .sidebar {
+    padding-top: 8px;
+  }
+  .metrics strong {
+    font-size: 24px;
+  }
+  dialog {
+    inset: 0;
+    margin: auto;
+    border-radius: 24px;
+    max-height: 85vh;
+    border-bottom: 1px solid #ffffff22;
+  }
+}
+
+@media (max-width:360px) {
+  main {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  .metrics > div+div {
+    padding-left: 6px;
+  }
+  .metrics {
+    gap: 5px;
+  }
+  .metrics strong {
+    font-size: 17px;
+  }
+  .stage-head,.stage-foot {
+    left: 11px;
+    right: 11px;
+  }
+  .stage-foot .micro {
+    font-size: 9px;
+  }
+}
+
+@media (orientation:landscape) and (max-height:550px) {
+  main {
+    max-width: 1000px;
+  }
+  .layout {
+    grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+    gap: 20px;
+  }
+  canvas {
+    height: clamp(220px,65vh,360px);
+  }
+}
+
+/* 03 — NIGHT RUN / 個人品牌：黑白漫畫、競速紅、冷銀玻璃 */
+
+:root {
+  --bg: #0b0d10;
+  --ink: #f5f2ec;
+  --muted: #a8adb5;
+  --line: #ffffff20;
+  --red: #ec4048;
+  --panel: #15191f;
+}
+
+html {
+  background: #0b0d10;
+}
+
+body {
+  background: radial-gradient(ellipse at 18% 0%, #24283280, transparent 43%), #0b0d10;
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  padding: max(18px,env(safe-area-inset-top)) max(19px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(19px,env(safe-area-inset-left));
+}
+
+header {
+  padding-bottom: 17px;
+  align-items: end;
+}
+
+.eyebrow {
+  font-size: 9px;
+  letter-spacing: .22em;
+  color: #aeb2bc;
+  font-weight: 650;
+}
+
+.eyebrow::before {
+  width: 23px;
+  height: 4px;
+  background: linear-gradient(90deg,var(--red) 0 35%,transparent 35% 48%,var(--red) 48% 80%,transparent 80%);
+}
+
+h1 {
+  font-family: "Arial Narrow", Arial, sans-serif;
+  font-style: italic;
+  font-size: clamp(34px,10vw,48px);
+  font-weight: 800;
+  letter-spacing: -.075em;
+  transform: skewX(-5deg);
+  transform-origin: left;
+}
+
+h1 em {
+  margin-left: .08em;
+  font-weight: 800;
+}
+
+h2 {
+  letter-spacing: .14em;
+  font-size: 11px;
+  color: #b6bac1;
+  margin-top: 8px;
+}
+
+.edition {
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: #9299a3;
+}
+
+.edition b {
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+
+.layout {
+  gap: 13px;
+}
+
+.stage {
+  border: 1px solid #b3c5d62b;
+  border-radius: 15px;
+  background: radial-gradient(ellipse at 50% 38%,#384452,#19212a 54%,#11151b 100%);
+  box-shadow: 0 18px 40px #0004;
+}
+
+.scene {
+  opacity: .9;
+}
+
+.stage::after {
+  background: linear-gradient(180deg,#06090e20,transparent 34%,transparent 68%,#080b10d9);
+}
+
+.stage-head,.stage-foot {
+  left: 15px;
+  right: 15px;
+}
+
+.stage-head {
+  top: 13px;
+  align-items: start;
+}
+
+.stage-head b {
+  display: block;
+  letter-spacing: .06em;
+  font-size: 13px;
+}
+
+.stage-head .micro {
+  font-size: 9px;
+  letter-spacing: .16em;
+  margin-top: 2px;
+  color: #bec4cc;
+}
+
+.mode {
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #e0e2e5;
+  padding: 6px 9px;
+  border: 1px solid #ffffff25;
+  background: #090d15a8;
+  border-radius: 4px;
+}
+
+.mode::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--red);
+  border-radius: 50%;
+}
+
+.mode.live::before {
+  background: #8be2aa;
+}
+
+.stage-foot {
+  bottom: 12px;
+}
+
+.stage-foot strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stage-foot .micro {
+  color: #b4bbc4;
+  font-size: 10px;
+}
+
+canvas {
+  height: clamp(280px,42svh,420px);
+}
+
+.sidebar {
+  gap: 13px;
+}
+
+.metrics {
+  padding: 8px 0 13px;
+  gap: 6px;
+  border-bottom: 1px solid #ffffff26;
+}
+
+.metrics span {
+  font-size: 10px;
+  letter-spacing: .04em;
+  color: #b2b8c0;
+}
+
+.metrics strong {
+  font-family: Arial,sans-serif;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  font-size: clamp(18px,5.6vw,26px);
+}
+
+.metrics > div:first-child strong {
+  color: #ff7275;
+}
+
+button {
+  min-height: 45px;
+  border-radius: 7px;
+  font-weight: 550;
+  background: #1a1f26;
+  border-color: #ffffff1b;
+}
+
+button:hover:not(:disabled) {
+  border-color: #b4bec255;
+}
+
+.primary {
+  color: #fef9f5;
+  background: linear-gradient(105deg,#c82731,#e7474d);
+  border: 1px solid #f76a6e70;
+  box-shadow: 0 5px 18px #a3192c28;
+  font-weight: 650;
+  min-height: 50px;
+  letter-spacing: .06em;
+}
+
+.action {
+  gap: 8px;
+}
+
+.status {
+  font-size: 11px;
+  min-height: 16px;
+  line-height: 1.5;
+  color: #adb4be;
+}
+
+.quick button {
+  background: #161b21;
+}
+
+.nav {
+  gap: 8px;
+}
+
+.nav button {
+  border: 1px solid #ffffff23;
+  color: #e7e4df;
+  background: transparent;
+}
+
+.nav button:first-child {
+  border-color: #b7bfc34a;
+}
+
+summary {
+  min-height: 42px;
+  color: #b5bbc4;
+  font-weight: 500;
+}
+
+footer {
+  margin-top: 7px;
+}
+
+.advanced-body {
+  padding: 8px 0 14px;
+}
+
+.telemetry {
+  gap: 14px;
+}
+
+/* 設定抽屜：即時預覽與控件分層 */
+
+dialog {
+  background: #171b21;
+  border: 1px solid #ffffff28;
+  border-radius: 20px 20px 0 0;
+  max-height: 90dvh;
+}
+
+dialog::backdrop {
+  background: #05070bb3;
+  backdrop-filter: blur(3px);
+}
+
+.sheet-head {
+  background: #171b21;
+  padding: 14px 19px;
+}
+
+.sheet-head h3 {
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.sheet-content {
+  padding: 13px 19px max(21px,env(safe-area-inset-bottom));
+}
+
+.preview-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 5px 12px;
+  margin-bottom: 17px;
+  border: 1px solid #ffffff16;
+  background: radial-gradient(ellipse at 20% 50%,#293645,#10151d);
+  border-radius: 9px;
+}
+
+#livePreview {
+  width: 124px;
+  height: 115px;
+  flex: 0 0 124px;
+  touch-action: auto;
+}
+
+.preview-box b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .05em;
+}
+
+.preview-box small {
+  display: block;
+  font-size: 11px;
+  margin: 4px 0 8px;
+}
+
+.preview-box button {
+  min-height: 35px;
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.drink {
+  min-height: 60px;
+  background: #222730;
+  font-size: 11px;
+}
+
+.drink[aria-pressed=true] {
+  background: #f4f0e9;
+  color: #1a1d22;
+  border-color: #fff;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  box-shadow: inset 0 1px 3px #fff6;
+}
+
+.control-body {
+  margin-top: 19px;
+  gap: 15px;
+}
+
+.label {
+  font-weight: 550;
+}
+
+.value {
+  color: #ff9da0;
+}
+
+input[type=range] {
+  margin: 6px 0 1px;
+}
+
+.switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 46px;
+  height: 26px;
+  border-radius: 20px;
+  background: #424953;
+  border: 1px solid #ffffff26;
+  position: relative;
+  cursor: pointer;
+}
+
+.switch input::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 2px;
+  top: 2px;
+  background: #f5f2ec;
+  border-radius: 50%;
+  transition: transform .15s;
+}
+
+.switch input:checked {
+  background: var(--red);
+}
+
+.switch input:checked::after {
+  transform: translateX(20px);
+}
+
+.buttons button {
+  background: transparent;
+  border-color: #ffffff35;
+}
+
+.immersed main {
+  padding: max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+}
+
+.immersed canvas {
+  height: calc(100dvh - 83px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+@media (min-width:820px) {
+  main {
+    max-width: 1150px;
+    padding: 32px 35px 20px;
+  }
+  header {
+    padding-bottom: 26px;
+  }
+  h1 {
+    font-size: 62px;
+  }
+  .layout {
+    grid-template-columns: minmax(0,1.42fr) minmax(0,1fr);
+    gap: 35px;
+  }
+  .sidebar {
+    padding-top: 20px;
+    gap: 18px;
+  }
+  canvas {
+    height: clamp(420px,60vh,600px);
+  }
+  .metrics strong {
+    font-size: 26px;
+  }
+  dialog {
+    inset: 0;
+    margin: auto;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width:360px) {
+  main {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+  .edition {
+    font-size: 8px;
+    letter-spacing: .07em;
+  }
+  .metrics strong {
+    font-size: 18px;
+  }
+  .preview-box {
+    gap: 9px;
+  }
+  #livePreview {
+    width: 102px;
+    flex-basis: 102px;
+  }
+}
+
+@media (orientation:landscape) and (max-height:550px) {
+  main {
+    max-width: 1000px;
+    padding-top: 10px;
+  }
+  header {
+    padding-bottom: 10px;
+  }
+  .layout {
+    grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+    gap: 20px;
+  }
+  canvas {
+    height: clamp(230px,67vh,360px);
+  }
+  .immersed canvas {
+    height: calc(100dvh - 80px);
+  }
+}
+</style>
+</head>
+
+<body>
+<main>
+  <header>
+    <div><div class="eyebrow">TOUGE / LIQUID DYNAMICS</div><h1>SLOSH <em>86</em></h1><h2>速度之中，尋找平衡。</h2></div>
+    <div class="edition">NIGHT RUN<b>01 / AKINA</b>V6.0</div>
+  </header>
+  <div class="layout">
+    <div>
+      <section class="stage">
+        <svg class="scene" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101722"/><stop offset=".65" stop-color="#45515e"/><stop offset="1" stop-color="#141b24"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#e6e9e6" stop-opacity=".18"/><stop offset="1" stop-color="#c3d7e1" stop-opacity="0"/></radialGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#53616b"/><stop offset="1" stop-color="#1c242d"/></linearGradient>
+ <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#ced7df" stroke-opacity=".07" stroke-width=".6"/></pattern>
+</defs>
+<rect width="800" height="600" fill="url(#sky)"/>
+<circle cx="625" cy="107" r="94" fill="url(#moon)"/><circle cx="625" cy="107" r="29" fill="#e4e6df" opacity=".77"/>
+<path d="M0 239L91 176 123 187 206 98 240 117 282 86 359 166 402 149 458 201 530 130 565 156 650 125 800 230V600H0Z" fill="#303b47"/>
+<path d="M0 239L91 176 123 187 206 98 240 117 282 86 359 166 402 149 458 201 530 130 565 156 650 125 800 230" fill="none" stroke="#a6b3be" opacity=".24"/>
+<path d="M0 268L110 214 167 239 260 164 318 196 405 220 508 170 578 218 675 182 800 244V600H0Z" fill="#202c37"/>
+<path d="M0 268L110 214 167 239 260 164 318 196 405 220 508 170 578 218 675 182 800 244V600H0Z" fill="url(#hatch)"/>
+<path d="M0 320Q140 249 270 298T520 268T800 300V600H0Z" fill="#121c25"/>
+<path d="M796 229l-10.3 26.5h4.9l-9.8 22.1h30.4l-9.8 -22.1h4.9Z" fill="#14202a"/><path d="M760 271l-3.8 9.7h1.8l-3.6 8.1h11.2l-3.6 -8.1h1.8Z" fill="#1b2630"/><path d="M514 226l-6.9 17.8h3.3l-6.6 14.8h20.5l-6.6 -14.8h3.3Z" fill="#1b2630"/><path d="M387 164l-9.7 24.8h4.6l-9.2 20.7h28.5l-9.2 -20.7h4.6Z" fill="#101821"/><path d="M418 215l-2.9 7.6h1.4l-2.8 6.3h8.7l-2.8 -6.3h1.4Z" fill="#1b2630"/><path d="M785 268l-5.7 14.6h2.7l-5.4 12.2h16.7l-5.4 -12.2h2.7Z" fill="#14202a"/><path d="M63 250l-8.2 21.1h3.9l-7.8 17.6h24.2l-7.8 -17.6h3.9Z" fill="#14202a"/><path d="M86 277l-8.2 21.1h3.9l-7.8 17.6h24.2l-7.8 -17.6h3.9Z" fill="#101821"/><path d="M300 248l-4.6 11.9h2.2l-4.4 9.9h13.6l-4.4 -9.9h2.2Z" fill="#14202a"/><path d="M380 192l-8.6 22.1h4.1l-8.2 18.4h25.4l-8.2 -18.4h4.1Z" fill="#14202a"/><path d="M705 280l-5.7 14.6h2.7l-5.4 12.2h16.7l-5.4 -12.2h2.7Z" fill="#1b2630"/><path d="M42 264l-6.3 16.2h3.0l-6.0 13.5h18.6l-6.0 -13.5h3.0Z" fill="#14202a"/><path d="M536 233l-7.8 20.0h3.7l-7.4 16.7h22.9l-7.4 -16.7h3.7Z" fill="#14202a"/><path d="M770 292l-8.0 20.5h3.8l-7.6 17.1h23.6l-7.6 -17.1h3.8Z" fill="#1b2630"/><path d="M421 176l-10.7 27.5h5.1l-10.2 22.9h31.6l-10.2 -22.9h5.1Z" fill="#14202a"/><path d="M168 287l-9.4 24.3h4.5l-9.0 20.2h27.9l-9.0 -20.2h4.5Z" fill="#1b2630"/><path d="M542 220l-8.4 21.6h4.0l-8.0 18.0h24.8l-8.0 -18.0h4.0Z" fill="#101821"/><path d="M104 266l-5.2 13.5h2.5l-5.0 11.2h15.5l-5.0 -11.2h2.5Z" fill="#101821"/><path d="M800 255l-9.4 24.3h4.5l-9.0 20.2h27.9l-9.0 -20.2h4.5Z" fill="#101821"/><path d="M551 264l-2.9 7.6h1.4l-2.8 6.3h8.7l-2.8 -6.3h1.4Z" fill="#1b2630"/><path d="M55 242l-7.3 18.9h3.5l-7.0 15.8h21.7l-7.0 -15.8h3.5Z" fill="#14202a"/><path d="M246 279l-3.6 9.2h1.7l-3.4 7.7h10.5l-3.4 -7.7h1.7Z" fill="#1b2630"/><path d="M315 208l-7.3 18.9h3.5l-7.0 15.8h21.7l-7.0 -15.8h3.5Z" fill="#1b2630"/><path d="M387 206l-5.9 15.1h2.8l-5.6 12.6h17.4l-5.6 -12.6h2.8Z" fill="#1b2630"/><path d="M612 261l-8.4 21.6h4.0l-8.0 18.0h24.8l-8.0 -18.0h4.0Z" fill="#1b2630"/><path d="M537 206l-7.3 18.9h3.5l-7.0 15.8h21.7l-7.0 -15.8h3.5Z" fill="#101821"/><path d="M735 262l-10.7 27.5h5.1l-10.2 22.9h31.6l-10.2 -22.9h5.1Z" fill="#101821"/><path d="M331 227l-2.9 7.6h1.4l-2.8 6.3h8.7l-2.8 -6.3h1.4Z" fill="#14202a"/><path d="M257 257l-5.9 15.1h2.8l-5.6 12.6h17.4l-5.6 -12.6h2.8Z" fill="#14202a"/><path d="M296 246l-6.9 17.8h3.3l-6.6 14.8h20.5l-6.6 -14.8h3.3Z" fill="#1b2630"/><path d="M444 194l-7.3 18.9h3.5l-7.0 15.8h21.7l-7.0 -15.8h3.5Z" fill="#14202a"/><path d="M40 246l-5.5 14.0h2.6l-5.2 11.7h16.1l-5.2 -11.7h2.6Z" fill="#101821"/><path d="M75 294l-3.1 8.1h1.5l-3.0 6.8h9.3l-3.0 -6.8h1.5Z" fill="#14202a"/><path d="M760 252l-8.4 21.6h4.0l-8.0 18.0h24.8l-8.0 -18.0h4.0Z" fill="#1b2630"/><path d="M424 196l-6.3 16.2h3.0l-6.0 13.5h18.6l-6.0 -13.5h3.0Z" fill="#1b2630"/><path d="M672 253l-10.7 27.5h5.1l-10.2 22.9h31.6l-10.2 -22.9h5.1Z" fill="#14202a"/><path d="M700 258l-9.4 24.3h4.5l-9.0 20.2h27.9l-9.0 -20.2h4.5Z" fill="#101821"/><path d="M540 234l-6.7 17.3h3.2l-6.4 14.4h19.8l-6.4 -14.4h3.2Z" fill="#14202a"/><path d="M153 282l-5.5 14.0h2.6l-5.2 11.7h16.1l-5.2 -11.7h2.6Z" fill="#1b2630"/><path d="M378 180l-7.8 20.0h3.7l-7.4 16.7h22.9l-7.4 -16.7h3.7Z" fill="#101821"/><path d="M404 220l-3.4 8.6h1.6l-3.2 7.2h9.9l-3.2 -7.2h1.6Z" fill="#101821"/><path d="M105 254l-8.8 22.7h4.2l-8.4 18.9h26.0l-8.4 -18.9h4.2Z" fill="#1b2630"/><path d="M264 255l-7.8 20.0h3.7l-7.4 16.7h22.9l-7.4 -16.7h3.7Z" fill="#101821"/><path d="M265 242l-5.0 13.0h2.4l-4.8 10.8h14.9l-4.8 -10.8h2.4Z" fill="#14202a"/><path d="M254 235l-7.3 18.9h3.5l-7.0 15.8h21.7l-7.0 -15.8h3.5Z" fill="#1b2630"/><path d="M79 255l-6.5 16.7h3.1l-6.2 14.0h19.2l-6.2 -14.0h3.1Z" fill="#1b2630"/><path d="M721 308l-4.8 12.4h2.3l-4.6 10.3h14.3l-4.6 -10.3h2.3Z" fill="#101821"/><path d="M294 224l-10.9 28.1h5.2l-10.4 23.4h32.2l-10.4 -23.4h5.2Z" fill="#14202a"/><path d="M564 205l-9.9 25.4h4.7l-9.4 21.2h29.1l-9.4 -21.2h4.7Z" fill="#14202a"/><path d="M246 276l-4.8 12.4h2.3l-4.6 10.3h14.3l-4.6 -10.3h2.3Z" fill="#1b2630"/><path d="M758 268l-6.1 15.7h2.9l-5.8 13.1h18.0l-5.8 -13.1h2.9Z" fill="#1b2630"/><path d="M535 244l-4.6 11.9h2.2l-4.4 9.9h13.6l-4.4 -9.9h2.2Z" fill="#14202a"/><path d="M616 275l-4.8 12.4h2.3l-4.6 10.3h14.3l-4.6 -10.3h2.3Z" fill="#1b2630"/><path d="M503 200l-8.4 21.6h4.0l-8.0 18.0h24.8l-8.0 -18.0h4.0Z" fill="#101821"/><path d="M351 202l-6.1 15.7h2.9l-5.8 13.1h18.0l-5.8 -13.1h2.9Z" fill="#101821"/><path d="M332 185l-10.1 25.9h4.8l-9.6 21.6h29.8l-9.6 -21.6h4.8Z" fill="#14202a"/><path d="M519 196l-10.7 27.5h5.1l-10.2 22.9h31.6l-10.2 -22.9h5.1Z" fill="#1b2630"/><path d="M77 294l-4.2 10.8h2.0l-4.0 9.0h12.4l-4.0 -9.0h2.0Z" fill="#14202a"/><path d="M411 200l-6.3 16.2h3.0l-6.0 13.5h18.6l-6.0 -13.5h3.0Z" fill="#101821"/><path d="M247 246l-5.9 15.1h2.8l-5.6 12.6h17.4l-5.6 -12.6h2.8Z" fill="#14202a"/><path d="M531 222l-5.0 13.0h2.4l-4.8 10.8h14.9l-4.8 -10.8h2.4Z" fill="#1b2630"/><path d="M136 286l-9.0 23.2h4.3l-8.6 19.4h26.7l-8.6 -19.4h4.3Z" fill="#14202a"/><path d="M586 235l-8.0 20.5h3.8l-7.6 17.1h23.6l-7.6 -17.1h3.8Z" fill="#14202a"/><path d="M11 220l-8.8 22.7h4.2l-8.4 18.9h26.0l-8.4 -18.9h4.2Z" fill="#1b2630"/><path d="M58 232l-11.1 28.6h5.3l-10.6 23.9h32.9l-10.6 -23.9h5.3Z" fill="#14202a"/><path d="M650 283l-7.3 18.9h3.5l-7.0 15.8h21.7l-7.0 -15.8h3.5Z" fill="#1b2630"/><path d="M515 232l-4.6 11.9h2.2l-4.4 9.9h13.6l-4.4 -9.9h2.2Z" fill="#1b2630"/><path d="M380 190l-5.0 13.0h2.4l-4.8 10.8h14.9l-4.8 -10.8h2.4Z" fill="#101821"/><path d="M31 242l-9.7 24.8h4.6l-9.2 20.7h28.5l-9.2 -20.7h4.6Z" fill="#14202a"/><path d="M235 244l-8.4 21.6h4.0l-8.0 18.0h24.8l-8.0 -18.0h4.0Z" fill="#101821"/><path d="M688 265l-10.5 27.0h5.0l-10.0 22.5h31.0l-10.0 -22.5h5.0Z" fill="#1b2630"/><path d="M714 293l-4.8 12.4h2.3l-4.6 10.3h14.3l-4.6 -10.3h2.3Z" fill="#101821"/><path d="M488 208l-4.2 10.8h2.0l-4.0 9.0h12.4l-4.0 -9.0h2.0Z" fill="#14202a"/><path d="M12 217l-7.8 20.0h3.7l-7.4 16.7h22.9l-7.4 -16.7h3.7Z" fill="#14202a"/><path d="M478 203l-4.8 12.4h2.3l-4.6 10.3h14.3l-4.6 -10.3h2.3Z" fill="#1b2630"/>
+<path d="M-80 574C140 480 229 429 480 396C700 366 716 285 618 269C508 251 375 357 222 333C152 322 104 299 62 277" fill="none" stroke="#10151b" stroke-width="65"/>
+<path d="M-80 574C140 480 229 429 480 396C700 366 716 285 618 269C508 251 375 357 222 333C152 322 104 299 62 277" fill="none" stroke="#8d9aa4" stroke-width="55" opacity=".7"/>
+<path d="M-80 574C140 480 229 429 480 396C700 366 716 285 618 269C508 251 375 357 222 333C152 322 104 299 62 277" fill="none" stroke="url(#road)" stroke-width="49"/>
+<path d="M-80 574C140 480 229 429 480 396C700 366 716 285 618 269C508 251 375 357 222 333C152 322 104 299 62 277" fill="none" stroke="#e1d6bc" stroke-width="1.8" stroke-dasharray="13 11" opacity=".7"/>
+<path d="M530 391Q680 366 687 321" fill="none" stroke="#ef5059" stroke-width="2.8" opacity=".85" stroke-linecap="round"/>
+<path d="M0 570L800 490V600H0Z" fill="#0b1118" opacity=".65"/>
+<g fill="none" stroke="#b8c4cc" stroke-opacity=".16"><path d="M30 85h36M30 85v25M770 85h-36M770 85v25M30 520h36M30 520v-25M770 520h-36M770 520v-25"/></g>
+<text x="401" y="355" font-family="Arial,sans-serif" font-size="300" font-weight="800" font-style="italic" text-anchor="middle" fill="none" stroke="#d9e1e9" stroke-opacity=".065" stroke-width="1.5">86</text>
+</svg>
+        <div class="stage-head"><div><b>秋名山 / 夜走</b><div class="micro">AKINA · NIGHT STAGE</div></div><span class="mode" id="mode">手動模擬</span></div>
+        <canvas id="cup" aria-label="可拖曳的立體水杯"></canvas>
+        <div class="stage-foot"><strong id="turn">水面平衡</strong><span class="micro">拖曳測試 · DRAG</span></div>
+      </section>
+      <button class="exit" id="exitImmersive">退出沉浸模式</button>
+    </div>
+    <aside class="sidebar">
+      <section class="metrics" aria-label="即時等效激振，單位 G">
+        <div><span>合成 G</span><strong id="totalG">0.00</strong></div>
+        <div><span>橫向</span><strong id="gx">0.00</strong></div>
+        <div><span>縱向</span><strong id="gy">0.00</strong></div>
+        <div><span>峰值 G</span><strong id="peak">0.00 G</strong></div>
+      </section>
+      <section class="action" aria-label="主要操作">
+        <button class="primary" id="enable">啟用手機感測器</button>
+        <p class="status" id="status" role="status">尚未啟用感測器，可先手動測試。</p>
+        <div class="quick"><button id="zero">水平校正</button><button id="auto" class="auto" aria-pressed="false">▶ 自動山道展示</button></div>
+      </section>
+      <nav class="nav" aria-label="其他操作"><button id="setupJump">參數設定 ↗</button><button id="immersive" aria-pressed="false">沉浸模式</button></nav>
+      <details class="advanced" id="advanced">
+        <summary>進階數據與手動測試</summary>
+        <div class="advanced-body">
+          <div class="telemetry"><svg class="gchart" viewBox="0 0 200 200" aria-label="等效激振向量圖"><g fill="none" stroke="#363e49"><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="52" stroke-dasharray="3 4"/><circle cx="100" cy="100" r="26"/><path d="M12 100H188M100 12V188"/></g><g fill="#929ba7" font-size="9" font-family="monospace" text-anchor="middle"><text x="100" y="12">-Z</text><text x="100" y="198">+Z</text><text x="8" y="94">L</text><text x="192" y="94">R</text><text x="128" y="96">0.5</text><text x="154" y="96">1</text></g><line id="gLine" x1="100" y1="100" x2="100" y2="100" stroke="#f75d61" stroke-width="2"/><circle id="gDot" cx="100" cy="100" r="6" fill="#ff545a" stroke="#fff" stroke-width="1.5"/></svg><div><b>G 力向量</b><p class="micro" id="gyroStatus">GYRO · 未連線</p><p class="micro" id="accStatus">ACC · 未連線</p><p class="micro">等效激振，非實車量測</p></div></div>
+          <div class="demo"><button id="left">← 左向</button><button id="brake">↓ 縱向</button><button id="right">右向 →</button></div>
+        </div>
+      </details>
+    </aside>
+  </div>
+  <footer><details><summary>關於 SLOSH 86</summary><p>非官方個人作品，受日系山道文化啟發。採簡化雙軸阻尼模型與 Canvas 立體投影，不模擬溢出；G 值為等效輸入，非校驗過的實車測量。手機感測器需 HTTPS。請於安全靜止環境測試，勿在駕駛時操作。全程靜音。</p></details></footer>
+</main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="sheet-head"><h3 id="settingsTitle">參數設定</h3><button id="closeSettings" aria-label="關閉設定">關閉</button></div>
+  <div class="sheet-content"><div class="preview-box"><canvas id="livePreview" aria-label="水杯即時參數預覽"></canvas><div><b>即時預覽 / LIVE</b><small>調整角度、飲料與水波參數，立即觀察結果。</small><button id="previewImpulse" type="button">測試水波</button></div></div><h4>飲料顏色</h4><div class="colors" id="colors">
+          <button class="drink" data-drink="water" aria-pressed="true"><span class="swatch" style="background:#50bdf3"></span>純水藍</button>
+          <button class="drink" data-drink="sport" aria-pressed="false"><span class="swatch" style="background:#e8eee9"></span>運動飲料白</button>
+          <button class="drink" data-drink="tea" aria-pressed="false"><span class="swatch" style="background:#91ac47"></span>綠茶</button>
+          <button class="drink" data-drink="cola" aria-pressed="false"><span class="swatch" style="background:#6d3825"></span>可樂</button>
+        </div><div class="control-body">
+        <div class="control"><label class="label" for="pitch">杯子 3D 俯仰角度（投影） <output class="value" id="pitchVal">24°</output></label><input id="pitch" type="range" min="5" max="65" step="1" value="24"><small>調整杯口與液面的觀察視角。</small></div>
+        <div class="control"><label class="label" for="damping">水波阻尼比 ζ <output class="value" id="dampingVal">0.22</output></label><input id="damping" type="range" min="0.05" max="1.2" step="0.01" value="0.22"><small>越小越容易持續回彈；越大越快平穩。</small></div>
+        <div class="control"><label class="label" for="sensitivity">晃動靈敏度 <output class="value" id="sensitivityVal">1.8×</output></label><input id="sensitivity" type="range" min="0.1" max="4" step="0.1" value="1.8"><small>提高靈敏度會放大水面傾斜。</small></div>
+        <label class="switch">左右反轉 <input id="reverse" type="checkbox"></label>
+        <div class="buttons"><button id="reset">恢復預設值</button></div>
+        <small>參數會自動儲存在目前瀏覽器。更換手機或清除網站資料後需重新設定。</small>
+      </div></div>
+</dialog>
+<script>
+// 02 — 設定、感測器、物理模型與 Canvas 渲染
+'use strict';
+const $ = id => document.getElementById(id), canvas = $('cup'), ctx = canvas.getContext('2d');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = v => typeof v === 'number' && Number.isFinite(v), G = 9.80665, rad = Math.PI / 180;
+const cfg = { pitch: 24, damping: .22, sensitivity: 1.8, reverse: false, drink: 'water' };
+const STORE = 'slosh86-v4-settings';
+let gyroX = 0, gyroZ = 0, gyroTime = 0, gyroAvailable = false, needsCalibration = false;
+let wave = 0, waveVelocity = 0;
+function saveConfig() { try {
+    localStorage.setItem(STORE, JSON.stringify(cfg));
+}
+catch (e) { } }
+function restoreConfig() { try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (!saved)
+        return;
+    for (const id of ['pitch', 'damping', 'sensitivity']) {
+        if (Number.isFinite(saved[id]))
+            $(id).value = clamp(saved[id], +$(id).min, +$(id).max);
+    }
+    $('reverse').checked = saved.reverse === true;
+    if (Object.prototype.hasOwnProperty.call(palettes, saved.drink))
+        setDrink(saved.drink);
+}
+catch (e) { } }
+const palettes = { water: ['#bcecff', '#438eb4', '#14486d', '#d8f6ff'], sport: ['#f8fff9', '#d9e6e1', '#7d9c9d', '#ffffff'], tea: ['#d9e99a', '#96b94a', '#466924', '#f2ffb8'], cola: ['#c58b61', '#855039', '#391b16', '#eac29c'] };
+let W = 0, H = 0, px = 0, pz = 0, vx = 0, vz = 0, fx = 0, fz = 0, last = performance.now(), mode = 'demo', offsetX = 0, offsetZ = 0, rawX = 0, rawZ = 0, drag = null, demoX = 0, demoZ = 0, demoUntil = 0;
+let autoStart = 0, autoRunning = false, peak = 0, lastUI = 0;
+let orientation = null, motion = null, received = 0, enabling = false, installed = false, sensorTimer = 0;
+function resize() { const b = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3); W = b.width; H = b.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+window.addEventListener('resize', resize);
+resize();
+function readConfig() { cfg.pitch = +$('pitch').value; cfg.damping = +$('damping').value; cfg.sensitivity = +$('sensitivity').value; cfg.reverse = $('reverse').checked; $('pitchVal').textContent = cfg.pitch + '°'; $('dampingVal').textContent = cfg.damping.toFixed(2); $('sensitivityVal').textContent = cfg.sensitivity.toFixed(1) + '×'; }
+for (const id of ['pitch', 'damping', 'sensitivity', 'reverse'])
+    $(id).addEventListener('input', () => { readConfig(); saveConfig(); });
+function setDrink(name) { cfg.drink = name; document.querySelectorAll('.drink').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.drink === name))); }
+$('colors').addEventListener('click', e => { const b = e.target.closest('button[data-drink]'); if (b) {
+    setDrink(b.dataset.drink);
+    saveConfig();
+} });
+function stopAuto() { autoRunning = false; $('auto').textContent = "▶  自動山道展示"; $('auto').setAttribute("aria-pressed", "false"); }
+function still() { stopAuto(); peak = 0; px = pz = vx = vz = fx = fz = wave = waveVelocity = 0; demoX = demoZ = 0; demoUntil = 0; drag = null; }
+function calibrate() { needsCalibration = false; const r = readSensors(performance.now()); if (r) {
+    offsetX = r[0];
+    offsetZ = r[1];
+}
+else if (mode === 'sensor') {
+    offsetX = rawX;
+    offsetZ = rawZ;
+} still(); $('status').textContent = mode === 'sensor' ? '已校正：目前手機姿態與輸入設為零點。' : '已歸零模擬水面；啟用手機後可再次校正。'; }
+$('zero').onclick = calibrate;
+$('previewImpulse').onclick = () => impulse(.6, .18);
+$('reset').onclick = () => { $('pitch').value = 24; $('damping').value = .22; $('sensitivity').value = 1.8; $('reverse').checked = false; setDrink('water'); readConfig(); saveConfig(); still(); };
+function impulse(x, z) { stopAuto(); demoX = x; demoZ = z; demoUntil = performance.now() + 330; drag = null; }
+$('left').onclick = () => impulse(-.65, 0);
+$('right').onclick = () => impulse(.65, 0);
+$('brake').onclick = () => impulse(0, .65);
+canvas.addEventListener('pointerdown', e => { stopAuto(); canvas.setPointerCapture(e.pointerId); drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; demoX = demoZ = 0; });
+canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id)
+    return; demoX = clamp((e.clientX - drag.x) / 110, -1.5, 1.5); demoZ = clamp((e.clientY - drag.y) / 110, -1.5, 1.5); });
+function endDrag(e) { if (drag && e.pointerId === drag.id) {
+    drag = null;
+    demoX = demoZ = 0;
+    demoUntil = 0;
+} }
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    canvas.addEventListener(name, endDrag);
+function onOrientation(e) { if (num(e.beta) && num(e.gamma)) {
+    orientation = { beta: e.beta * rad, gamma: e.gamma * rad, t: performance.now() };
+    markReceived();
+} }
+// 旋轉速率為額外的暫態激振，並非實車 G 力。
+function onMotion(e) { const q = e.rotationRate; if (q && num(q.beta) && num(q.gamma)) {
+    gyroX = q.gamma * rad;
+    gyroZ = q.beta * rad;
+    gyroTime = performance.now();
+    gyroAvailable = true;
+} const a = e.acceleration, b = e.accelerationIncludingGravity; if ((a && num(a.x) && num(a.y)) || (b && num(b.x) && num(b.y))) {
+    motion = { a: a && num(a.x) && num(a.y) ? { x: a.x, y: a.y } : null, b: b && num(b.x) && num(b.y) ? { x: b.x, y: b.y } : null, t: performance.now() };
+    markReceived();
+} }
+function markReceived() { if (!received || mode !== 'sensor') {
+    stopAuto();
+    $('status').textContent = '感測器已連線。請將手機固定在預期使用姿態，再按水平校正歸零。';
+    $('enable').textContent = '停止手機感測器';
+    $('enable').disabled = false;
+} received = performance.now(); mode = 'sensor'; }
+function screenVector(x, y) { let angle = screen.orientation && num(screen.orientation.angle) ? screen.orientation.angle : (num(window.orientation) ? window.orientation : 0); angle *= rad; return [x * Math.cos(angle) + y * Math.sin(angle), -x * Math.sin(angle) + y * Math.cos(angle)]; }
+// 方向採畫面座標：右、下為正。orientation 提供重力方向，motion 提供線性加速度。
+function readSensors(now) { const o = orientation && now - orientation.t < 1200 ? orientation : null, m = motion && now - motion.t < 1200 ? motion : null; let x = 0, z = 0; if (o) {
+    x = Math.sin(o.gamma) * Math.cos(o.beta);
+    z = Math.sin(o.beta);
+    if (m && m.a) {
+        x -= m.a.x / G;
+        z += m.a.y / G;
+    }
+}
+else if (m && m.b) {
+    x = -m.b.x / G;
+    z = m.b.y / G;
+}
+else if (m && m.a) {
+    x = -m.a.x / G;
+    z = m.a.y / G;
+}
+else {
+    return null;
+} return screenVector(x, z); }
+$('enable').addEventListener('click', async () => { if (enabling)
+    return; if (mode === 'sensor') {
+    window.removeEventListener('deviceorientation', onOrientation);
+    window.removeEventListener('devicemotion', onMotion);
+    installed = false;
+    mode = 'demo';
+    received = 0;
+    orientation = motion = null;
+    gyroAvailable = false;
+    gyroTime = 0;
+    offsetX = offsetZ = 0;
+    clearTimeout(sensorTimer);
+    still();
+    $('enable').textContent = '啟用手機感測器';
+    $('status').textContent = '已停止感測器，可使用手動或自動展示。';
+    return;
+} stopAuto(); if (!window.isSecureContext) {
+    $('status').textContent = '需要 HTTPS 安全網址才能使用手機感測器；電腦仍可操作模擬。';
+    return;
+} if (!window.DeviceMotionEvent && !window.DeviceOrientationEvent) {
+    $('status').textContent = '此瀏覽器不支援手機感測器 API。請使用 iPhone Safari 或 Android Chrome。';
+    return;
+} enabling = true; $('enable').disabled = true; $('status').textContent = '正在請求授權…'; try {
+    const requests = [];
+    for (const api of [window.DeviceMotionEvent, window.DeviceOrientationEvent]) {
+        if (api) {
+            try {
+                requests.push(typeof api.requestPermission === 'function' ? Promise.resolve(api.requestPermission()) : Promise.resolve('granted'));
+            }
+            catch (err) {
+                requests.push(Promise.reject(err));
+            }
+        }
+    }
+    const results = await Promise.allSettled(requests);
+    if (!results.some(r => r.status === 'fulfilled' && r.value === 'granted')) {
+        throw new Error('感測器授權未允許。請檢查瀏覽器權限後再試。');
+    }
+    if (!installed) {
+        window.addEventListener('deviceorientation', onOrientation);
+        window.addEventListener('devicemotion', onMotion);
+        installed = true;
+    }
+    if (!received)
+        $('status').textContent = '等待感測器資料… 請輕輕移動手機。';
+    clearTimeout(sensorTimer);
+    sensorTimer = setTimeout(() => { if (!received || performance.now() - received > 2000) {
+        window.removeEventListener('deviceorientation', onOrientation);
+        window.removeEventListener('devicemotion', onMotion);
+        installed = false;
+        $('status').textContent = '尚未收到感測器資料。請確認手機、HTTPS 與瀏覽器動態感測器權限；仍可使用模擬。';
+        $('enable').disabled = false;
+        $('enable').textContent = '重新啟用手機感測器';
+    } }, 3000);
+}
+catch (e) {
+    $('status').textContent = e.message || '感測器授權失敗。';
+    $('enable').disabled = false;
+}
+finally {
+    enabling = false;
+} });
+// 用雙軸二階系統模擬水面斜率：s'' + 2ζω s' + ω²s = ω² target。
+function animate(now) {
+    const dt = clamp((now - last) / 1000, 0, .05);
+    last = now;
+    let sx = 0, sz = 0;
+    const r = mode === 'sensor' ? readSensors(now) : null;
+    if (r) {
+        rawX = r[0];
+        rawZ = r[1];
+        if (needsCalibration) {
+            offsetX = rawX;
+            offsetZ = rawZ;
+            needsCalibration = false;
+            px = pz = vx = vz = fx = fz = wave = waveVelocity = 0;
+        }
+        sx = rawX - offsetX;
+        sz = rawZ - offsetZ;
+        if (now - gyroTime < 300) {
+            const g = screenVector(gyroX, gyroZ);
+            sx += clamp(g[0] * .10, -.28, .28);
+            sz += clamp(g[1] * .10, -.28, .28);
+        }
+    }
+    else if (mode === 'sensor' && now - received > 2000) {
+        mode = 'demo';
+        received = 0;
+        window.removeEventListener('deviceorientation', onOrientation);
+        window.removeEventListener('devicemotion', onMotion);
+        installed = false;
+        orientation = motion = null;
+        offsetX = offsetZ = 0;
+        gyroAvailable = false;
+        gyroTime = 0;
+        $('status').textContent = '感測器資料中斷，已回到模擬模式。';
+        $('enable').disabled = false;
+        $('enable').textContent = '重新啟用手機感測器';
+    }
+    if (autoRunning) {
+        const t = (now - autoStart) / 1000;
+        const phase = t % 18;
+        const envelope = Math.min(1, t / 1.2);
+        sx = (.62 * Math.sin(t * 1.1) + .18 * Math.sin(t * 2.2 + .7)) * envelope;
+        sz = (.19 * Math.sin(t * 1.4) + .42 * Math.max(0, Math.cos(t * .72)) - .13) * envelope;
+        if (phase > 16) {
+            sx *= Math.max(0, (18 - phase) / 2);
+            sz *= Math.max(0, (18 - phase) / 2);
+        }
+    }
+    if (drag || now < demoUntil) {
+        sx = demoX;
+        sz = demoZ;
+    }
+    if (cfg.reverse)
+        sx = -sx;
+    const blend = 1 - Math.exp(-dt * 15);
+    fx += (clamp(sx, -2, 2) - fx) * blend;
+    fz += (clamp(sz, -2, 2) - fz) * blend;
+    let tx = fx * cfg.sensitivity * .68, tz = fz * cfg.sensitivity * .68;
+    const magnitude = Math.hypot(tx, tz);
+    if (magnitude > .72) {
+        tx *= .72 / magnitude;
+        tz *= .72 / magnitude;
+    }
+    const w = 8.5, steps = Math.max(1, Math.ceil(dt / .008)), h = dt / steps;
+    for (let i = 0; i < steps; i++) {
+        vx += (w * w * (tx - px) - 2 * cfg.damping * w * vx) * h;
+        vz += (w * w * (tz - pz) - 2 * cfg.damping * w * vz) * h;
+        px += vx * h;
+        pz += vz * h;
+    } // 第二個較高頻的波紋模態：跟隨液面速度，停止後逐步消散。
+    for (let i = 0; i < steps; i++) {
+        waveVelocity += (42 * (Math.min(.035, Math.hypot(vx, vz) * .009) - wave) - (5 + cfg.damping * 7) * waveVelocity) * h;
+        wave += waveVelocity * h;
+    }
+    const m = Math.hypot(px, pz);
+    if (m > .85) {
+        px *= .85 / m;
+        pz *= .85 / m;
+        vx *= .55;
+        vz *= .55;
+    }
+    if (now - lastUI > 65) {
+        lastUI = now;
+        const fmt = v => (Math.abs(v) < .005 ? 0 : v).toFixed(2);
+        $('gx').textContent = fmt(fx);
+        $('gy').textContent = fmt(fz);
+        const g = Math.hypot(fx, fz);
+        peak = Math.max(peak, g);
+        $('totalG').textContent = fmt(g);
+        $('peak').textContent = fmt(peak);
+        $('gDot').setAttribute('cx', 100 + clamp(fx, -1.5, 1.5) * 52);
+        $('gDot').setAttribute('cy', 100 + clamp(fz, -1.5, 1.5) * 52);
+        $('gLine').setAttribute('x2', 100 + clamp(fx, -1.5, 1.5) * 52);
+        $('gLine').setAttribute('y2', 100 + clamp(fz, -1.5, 1.5) * 52);
+        $('mode').textContent = autoRunning ? '山道展示' : mode === 'sensor' ? '手機感測' : '手動模擬';
+        $('mode').classList.toggle('live', mode === 'sensor' && !autoRunning);
+        $('gyroStatus').textContent = mode === 'sensor' ? (gyroAvailable && now - gyroTime < 1200 ? 'GYRO · 已接收' : 'GYRO · 暫無資料') : 'GYRO · 未連線';
+        $('accStatus').textContent = mode === 'sensor' ? (motion && now - motion.t < 1200 ? 'ACC · 已接收' : 'ACC · 暫無資料') : 'ACC · 未連線';
+        $('turn').textContent = Math.abs(fx) > .14 ? (fx > 0 ? '右向激振' : '左向激振') : Math.abs(fz) > .16 ? '縱向激振' : '水面平衡';
+    }
+    draw();
+    drawPreview();
+    requestAnimationFrame(animate);
+}
+// 以 3D 圓柱/截錐的正交投影繪製杯壁、杯底和有斜率的水面。
+function draw(c = ctx, width = W, height = H, preview = false) {
+    const W = width, H = height;
+    c.clearRect(0, 0, W, H);
+    if (!W || !H)
+        return;
+    const t = cfg.pitch * rad, S = Math.min(W / (preview ? 245 : 340), H / (preview ? 300 : 385)), R = 110 * S, Rb = 82 * S, L = 205 * S, base = 116 * S, cx = W * .5, cy = H * .50 + L * Math.cos(t) * .48, colors = palettes[cfg.drink], N = 72;
+    const radius = y => Rb + (R - Rb) * y / L, P = (x, y, z) => [cx + x, cy - y * Math.cos(t) + z * Math.sin(t)];
+    const ring = (y, r, a, b) => Array.from({ length: N + 1 }, (_, i) => { const q = a + (b - a) * i / N; return P(r * Math.cos(q), y, r * Math.sin(q)); });
+    const wet = (a, b) => Array.from({ length: N + 1 }, (_, i) => { const q = a + (b - a) * i / N, co = Math.cos(q), si = Math.sin(q); let slope = px * co + pz * si; let y = clamp((base + slope * Rb) / (1 - slope * (R - Rb) / L) + wave * L * Math.sin(3 * q + last * .006), 8 * S, L - 9 * S); let r = radius(y) - 2 * S; return P(r * co, y, r * si); });
+    function path(pts, closed = false) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); if (closed)
+        c.closePath(); }
+    function fill(pts, color, alpha = 1) { c.save(); c.globalAlpha = alpha; path(pts, true); c.fillStyle = color; c.fill(); c.restore(); }
+    function stroke(pts, color, w = 1) { path(pts); c.strokeStyle = color; c.lineWidth = w * S; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
+    const tb = ring(L, R, Math.PI, 2 * Math.PI), tf = ring(L, R, 0, Math.PI), bf = ring(0, Rb, 0, Math.PI), bb = ring(0, Rb, Math.PI, 2 * Math.PI), outline = [...tb, ...bf];
+    const shadow = c.createRadialGradient(cx, cy + Rb * Math.sin(t) + 10 * S, 0, cx, cy + Rb * Math.sin(t) + 10 * S, R * 1.5);
+    shadow.addColorStop(0, '#000b');
+    shadow.addColorStop(.6, '#0006');
+    shadow.addColorStop(1, '#0000');
+    c.save();
+    c.translate(cx, cy + Rb * Math.sin(t) + 10 * S);
+    c.scale(1, .25);
+    c.translate(-cx, -cy - Rb * Math.sin(t) - 10 * S);
+    c.fillStyle = shadow;
+    c.fillRect(cx - R * 1.6, cy - R, 3.2 * R, 4 * R);
+    c.restore();
+    const glass = c.createLinearGradient(cx - R, 0, cx + R, 0);
+    [[0, '#dbf4ff66'], [.05, '#d8ecff20'], [.14, '#c9e5ff0b'], [.35, '#c9e5ff05'], [.70, '#d8eaff0d'], [.87, '#b9e4fa18'], [.96, '#e0f5ff65'], [1, '#d5eeff22']].forEach(([p, v]) => glass.addColorStop(p, v));
+    fill(outline, glass);
+    stroke(tb, '#d6edff80', 1.5);
+    stroke(bb, '#a4c3dc42', 1);
+    const wf = wet(0, Math.PI), wb = wet(Math.PI, 2 * Math.PI);
+    const liquid = c.createLinearGradient(cx - R, cy - base, cx + R, cy + 30 * S);
+    liquid.addColorStop(0, colors[2]);
+    liquid.addColorStop(.10, colors[1]);
+    liquid.addColorStop(.28, colors[0]);
+    liquid.addColorStop(.43, colors[1]);
+    liquid.addColorStop(.80, colors[2]);
+    liquid.addColorStop(.97, colors[1]);
+    liquid.addColorStop(1, colors[2]);
+    c.save();
+    path(outline, true);
+    c.clip();
+    fill([...wb, ...bb.slice().reverse()], liquid, .38);
+    fill([...wf, ...bf.slice().reverse()], liquid, .70);
+    const surface = c.createLinearGradient(cx - R, cy - base - 40 * S, cx + R, cy - base + 40 * S);
+    surface.addColorStop(0, colors[2]);
+    surface.addColorStop(.22, colors[0]);
+    surface.addColorStop(.51, colors[1]);
+    surface.addColorStop(.80, colors[1]);
+    surface.addColorStop(1, colors[0]);
+    fill([...wf, ...wb], surface, .84);
+    // Reflected light follows the tilted liquid plane, clipped to the surface.
+    c.save();
+    path([...wf, ...wb], true);
+    c.clip();
+    for (let j = 0; j < 3; j++) {
+        let rr = (.43 + j * .16) * R, pts = [];
+        for (let i = 0; i <= 48; i++) {
+            let q = .22 * Math.PI + i / 48 * .55 * Math.PI;
+            let x = rr * Math.cos(q), z = rr * Math.sin(q);
+            pts.push(P(x, base + px * x + pz * z, z));
+        }
+        stroke(pts, j === 1 ? '#ffffff66' : '#ffffff30', j === 1 ? 1.6 : 1);
+    }
+    c.restore();
+    stroke(wf, colors[3], 1.35);
+    stroke(wb, colors[3] + '88', 1.1);
+    // Base and transparent glass reflections.
+    c.restore();
+    fill(outline, glass, .8);
+    const baseFront = ring(8 * S, radius(8 * S), 0, Math.PI);
+    fill([...baseFront, ...bf.slice().reverse()], '#d7efff32');
+    stroke(bf, '#e5f1ffb0', 1.8);
+    stroke(baseFront, '#a8d8ee85', 1);
+    stroke([P(-R, L, 0), P(-Rb, 0, 0)], '#c4e4f9d0', 1.6);
+    stroke([P(R, L, 0), P(Rb, 0, 0)], '#c4e4f9d0', 1.6);
+    for (let i = 0; i < 2; i++) {
+        let a = -.88 + i * .10;
+        stroke([P(a * R, L * .88, R * .3), P(a * Rb, L * .12, Rb * .3)], i ? '#ffffff23' : '#ffffff7a', i ? 1.4 : 3);
+    }
+    for (let i = 1; i <= 5; i++) {
+        const y = L * i / 7, r = radius(y);
+        stroke([P(r * .76, y, r * .64), P(r * .88, y, r * .47)], '#dceaff70', 1);
+    }
+    const inner = ring(L - 3 * S, R - 4 * S, 0, Math.PI * 2);
+    stroke(inner, '#c7e0ee70', 1);
+    stroke(tf, '#f6fbffe0', 1.65);
+    stroke(tb, '#e5f4ffb0', 1.5);
+    // Quiet horizon guide and calibration crosshairs, independent of liquid color.
+    const hy = cy - base * Math.cos(t);
+    c.save();
+    c.setLineDash([4, 7]);
+    c.lineWidth = 1;
+    c.strokeStyle = '#d2e7ff38';
+    c.beginPath();
+    c.moveTo(W * .075, hy);
+    c.lineTo(cx - R - 13 * S, hy);
+    c.moveTo(cx + R + 13 * S, hy);
+    c.lineTo(W * .925, hy);
+    c.stroke();
+    c.restore();
+}
+$('auto').onclick = () => { if (autoRunning) {
+    stopAuto();
+    return;
+} if (mode === 'sensor') {
+    setStatusAuto();
+    return;
+} still(); autoRunning = true; autoStart = performance.now(); $('auto').textContent = '■  停止山道展示'; $('auto').setAttribute('aria-pressed', 'true'); };
+function setStatusAuto() { $('status').textContent = '請先按「停止手機感測器」，再啟動自動展示。'; }
+// 沉浸模式使用頁面內全畫面樣式，不依賴 iOS Fullscreen API。
+$('immersive').onclick = () => { document.body.classList.toggle('immersed'); $('immersive').setAttribute('aria-pressed', String(document.body.classList.contains('immersed'))); $('immersive').textContent = document.body.classList.contains('immersed') ? '退出沉浸' : '沉浸模式'; requestAnimationFrame(resize); };
+// 設定抽屜：保留即時物理運算，開合不重設水面或參數。
+const settings = $('settings');
+$('setupJump').onclick = () => { settings.showModal(); document.body.classList.add('sheet-open'); };
+$('closeSettings').onclick = () => settings.close();
+settings.addEventListener('close', () => { document.body.classList.remove('sheet-open'); $('setupJump').focus(); });
+settings.addEventListener('click', e => { if (e.target === settings) {
+    const b = settings.getBoundingClientRect();
+    if (e.clientY < b.top || e.clientY > b.bottom || e.clientX < b.left || e.clientX > b.right)
+        settings.close();
+} });
+$('exitImmersive').onclick = () => $('immersive').click();
+// 設定抽屜中的第二個 Canvas：共用當前液面狀態與材質。
+function drawPreview() {
+    if (!$('settings').open)
+        return;
+    const p = $('livePreview'), b = p.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    if (!b.width || !b.height)
+        return;
+    const w = Math.round(b.width * d), h = Math.round(b.height * d);
+    if (p.width !== w || p.height !== h) {
+        p.width = w;
+        p.height = h;
+    }
+    const c = p.getContext('2d');
+    c.setTransform(d, 0, 0, d, 0, 0);
+    draw(c, b.width, b.height, true);
+}
+if (window.ResizeObserver)
+    new ResizeObserver(resize).observe(canvas);
+window.addEventListener('orientationchange', () => { if (mode === 'sensor') {
+    needsCalibration = true;
+    $('status').textContent = '手機方向已變更，已準備重新建立零點；固定姿態後可手動校正。';
+} requestAnimationFrame(resize); });
+restoreConfig();
+readConfig();
+requestAnimationFrame(animate);
+
+</script>
+</body>
+</html>
